@@ -220,7 +220,7 @@ jobs:
           rm -rf forge-handoff
       - name: Assume history writer role
         if: inputs.allow_nondurable_history == false
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ secrets.FORGE_HISTORY_WRITER_ROLE_ARN }}
           aws-region: ${{ vars.FORGE_AWS_REGION }}
@@ -271,7 +271,7 @@ jobs:
           name: evidence-receipt
           path: .forge-runtime/runs
       - name: Assume history reader role
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ secrets.FORGE_HISTORY_WRITER_ROLE_ARN }}
           aws-region: ${{ vars.FORGE_AWS_REGION }}
