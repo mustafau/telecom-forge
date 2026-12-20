@@ -10,7 +10,7 @@ The control plane needs a headless coding agent with explicit skill loading and 
 
 ## Decision
 
-Pi (`@earendil-works/pi-coding-agent` 1.4.0) is the first harness, behind `CodingHarness`. JSON mode is used. The adapter passes `--no-extensions`, `--no-skills`, `--no-context-files`, and `--no-mcp`, then adds only the trusted extension, skill directory, and prompts. A fake harness implements the same interface for offline tests.
+Pi (`@earendil-works/pi-coding-agent`) is the first harness, behind `CodingHarness`. The installed version is the pin in `package.json` and `pnpm-lock.yaml`. JSON mode is used. The adapter passes `--no-extensions`, `--no-skills`, `--no-context-files`, and `--no-mcp`, then adds only the trusted extension, skill directory, and prompts. A fake harness implements the same interface for offline tests.
 
 ## Consequences
 

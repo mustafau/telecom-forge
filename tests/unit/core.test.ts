@@ -4,7 +4,7 @@ import { assertSafeRelativePath } from "../../src/lib/paths.js";
 import { ForgeError } from "../../src/lib/errors.js";
 import { parsePiJsonl, usageFromCompletedMessages } from "../../src/harness/pi-events.js";
 import { assertRunTransition, assertTaskTransition } from "../../src/tasks/states.js";
-import { assertPatchText, resolveWorktreePath } from "../../src/patch/scan.js";
+import { assertPatchText, inspectWorktree, resolveWorktreePath } from "../../src/patch/scan.js";
 import { withRetry, RateLimitError } from "../../src/lib/retry.js";
 import { parseWeek, percentile, previousCompletedWeek } from "../../src/metrics/week.js";
 import { computeMetrics, type RunSummary } from "../../src/metrics/compute.js";
@@ -17,9 +17,10 @@ import { buildPiArgs } from "../../src/harness/pi-adapter.js";
 import { FilesystemHistoryStore } from "../../src/history/filesystem-store.js";
 import { HistoryConflictError } from "../../src/history/storage.js";
 import { S3HistoryStore, type ObjectClient } from "../../src/history/s3-store.js";
-import { mkdtemp, readFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { gitOk } from "../../src/lib/git.js";
 import { loadWorkingTreeConfig } from "../../src/config/load.js";
 import { TaskFileSchema } from "../../src/tasks/schema.js";
 import Ajv from "ajv";
@@ -111,6 +112,16 @@ describe("state, patches, retry, and weeks", () => {
     );
     expect(() => resolveWorktreePath("/tmp/checkout", "../forge-handoff/x")).toThrow(/confined/);
     expect(() => resolveWorktreePath("/tmp/checkout", "forge-handoff/../../etc/passwd")).toThrow(/confined/);
+  });
+
+  it("inspects a checkout through macOS tmpdir aliases and rejects a nested walk-up", async () => {
+    const checkout = await mkdtemp(path.join(os.tmpdir(), "forge-worktree-"));
+    await gitOk(["init", "-b", "main"], { cwd: checkout });
+    expect(await inspectWorktree(checkout)).toEqual([]);
+
+    const nested = path.join(checkout, "nested");
+    await mkdir(nested);
+    await expect(inspectWorktree(nested)).rejects.toThrow(/own Git work tree/);
   });
 
   it("retries rate limits and computes Pacific weeks across DST", async () => {

@@ -57,7 +57,7 @@ export async function createBundle(runDir: string): Promise<BundleManifest> {
       if (diff.code !== 0) throw new ForgeError("GIT_FAILED", diff.stderr);
       const patch = diff.stdout.endsWith("\n") || diff.stdout.length === 0 ? diff.stdout : `${diff.stdout}\n`;
       if (patch.trim().length === 0) continue;
-      let paths: string[] = [];
+      let paths: string[];
       let publishablePatch = true;
       try {
         paths = assertPatchText(patch, config.workspace.policy.max_patch_bytes_per_repository);

@@ -81,7 +81,7 @@ export class PiHarness implements CodingHarness {
     let combinedRaw = "";
     let combinedStderr = "";
     let usage: HarnessUsage = {};
-    let exitCode: number | null = 0;
+    let exitCode: number | null;
     let lastFailed = false;
 
     while (true) {

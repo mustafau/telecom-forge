@@ -270,7 +270,7 @@ async function githubClient(repoRoot: string, live: boolean) {
 
 async function loadPublications(repoRoot: string): Promise<Array<{ taskId: string; publication: PublishResult }>> {
   const runsDir = path.join(repoRoot, ".forge-runtime", "runs");
-  let entries: string[] = [];
+  let entries: string[];
   try {
     entries = await readdir(runsDir);
   } catch {
@@ -318,7 +318,7 @@ async function ensureDurableReceipt(
   store: HistoryStore,
   backend: "filesystem" | "s3",
 ): Promise<void> {
-  let receipt: { durable?: boolean; keys?: string[] } | null = null;
+  let receipt: { durable?: boolean; keys?: string[] } | null;
   try {
     receipt = JSON.parse(await readFile(path.join(runDir, "evidence-receipt.json"), "utf8")) as {
       durable?: boolean;

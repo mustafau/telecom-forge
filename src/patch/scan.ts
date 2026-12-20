@@ -1,4 +1,4 @@
-import { lstat, readFile } from "node:fs/promises";
+import { lstat, readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { ForgeError } from "../lib/errors.js";
 import { git } from "../lib/git.js";
@@ -34,11 +34,13 @@ export async function inspectWorktree(checkout: string): Promise<WorktreeChange[
   if (toplevel.code !== 0) {
     throw new ForgeError("GIT_FAILED", toplevel.stderr.trim() || `git rev-parse failed in ${checkout}`);
   }
-  const root = path.resolve(checkout);
-  if (path.resolve(toplevel.stdout.trim()) !== root) {
+  // Git reports the canonical path. Node path.resolve keeps macOS /var → /private/var aliases.
+  const root = await realpath(checkout);
+  const reportedTop = await realpath(toplevel.stdout.trim());
+  if (reportedTop !== root) {
     throw new ForgeError(
       "GIT_FAILED",
-      `Checkout ${root} is not its own Git work tree (toplevel=${toplevel.stdout.trim()}). The nested .git is missing or corrupt.`,
+      `Checkout ${root} is not its own Git work tree (toplevel=${reportedTop}). The nested .git is missing or corrupt.`,
     );
   }
   const result = await git(["status", "--porcelain=v1", "-uall"], { cwd: checkout });

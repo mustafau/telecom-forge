@@ -9,7 +9,7 @@ pnpm test
 pnpm forge doctor
 ```
 
-Node.js 22 or newer is required. This workspace was developed on Node 22.9. TypeScript is pinned to 5.9 because typescript-eslint does not yet lint TypeScript 7. `engine-strict` is off because some current lint packages declare a newer Node minimum; the project itself runs on the installed Node 22.
+Node.js 22 or newer is required. TypeScript, ESLint, and the other toolchain versions are the pins in `package.json` and `pnpm-lock.yaml`.
 
 ## Optional environment
 
@@ -40,4 +40,4 @@ The sandbox build profile is `node-script` (`node --test` and a no-op build). `n
 - `tests/security` checks control SHA versus task-branch skills, malicious patches, and the agent job's workflow permissions.
 - `tests/e2e/doctor.test.ts` runs the CLI.
 
-Pi is pinned at `@earendil-works/pi-coding-agent` 1.4.0. The adapter passes `--mode json`, `--no-extensions` plus an explicit extension, `--no-skills` plus an explicit skill directory, `--no-context-files`, and `--no-mcp`. Retro mode adds `--tools read,grep,find,ls`. Each run gets a local `PI_CODING_AGENT_DIR` with free-tier-sized retry delays (≤60s). On Node 22.9 the published `pi` binary exits with `ERR_REQUIRE_ESM` before printing help. `forge doctor` reports that as an optional failure. The fake harness is the verified offline execution path until the CLI runs on the installed Node.
+Pi is the `@earendil-works/pi-coding-agent` pin in `package.json` and `pnpm-lock.yaml`. The adapter passes `--mode json`, `--no-extensions` plus an explicit extension, `--no-skills` plus an explicit skill directory, `--no-context-files`, and `--no-mcp`. Retro mode adds `--tools read,grep,find,ls`. Each run gets a local `PI_CODING_AGENT_DIR` with free-tier-sized retry delays (≤60s). `forge doctor` reports `pi --version`. Offline tests use the fake harness. A real Pi run still needs `FORGE_MODEL_PROVIDER`, `FORGE_MODEL_ID`, and a provider API key.
